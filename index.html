@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>kikhelicious kitchen & Event Services — Modern Restaurant</title>
+  <meta name="description" content="kikhelicious kitchen & Event Services — a modern, mobile‑first restaurant website with an interactive menu, reservations, and gallery." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0d0f13;         /* page background */
+      --card:#12141a;       /* surface */
+      --muted:#98a2b3;      /* secondary text */
+      --text:#e6eaf2;       /* primary text */
+      --brand:#ff5a3c;      /* accent */
+      --brand-2:#ffc857;    /* secondary accent */
+      --ring: 0 0 0 3px rgba(255,90,60,.35);
+      --radius: 18px;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, Noto Sans, "Apple Color Emoji", "Segoe UI Emoji";
+      background:var(--bg);
+      color:var(--text);
+      line-height:1.6;
+    }
+
+    a{color:inherit;text-decoration:none}
+    img{max-width:100%;display:block}
+    button{font:inherit}
+
+    /* Container */
+    .container{width:min(1100px, 92%);margin-inline:auto}
+
+    /* Header + Nav */
+    header{
+      position:sticky; top:0; z-index:50;
+      backdrop-filter:saturate(140%) blur(10px);
+      background:linear-gradient(180deg, rgba(13,15,19,.8), rgba(13,15,19,.35));
+      border-bottom:1px solid rgba(230,234,242,.06);
+    }
+    .nav{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+    .brand{display:flex;align-items:center;gap:.7rem;font-weight:700}
+    .brand-logo{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,var(--brand),var(--brand-2));display:grid;place-items:center;box-shadow:var(--shadow)}
+    .brand span{font-family:"Playfair Display", serif; letter-spacing:.3px}
+
+    .nav-links{display:flex;gap:1.2rem;align-items:center}
+    .nav-links a{opacity:.9}
+    .cta{padding:.65rem 1rem;border-radius:999px;background:var(--brand);border:none;color:white;font-weight:600;box-shadow:0 8px 20px rgba(255,90,60,.35);transition:.2s}
+    .cta:hover{transform:translateY(-1px)}
+
+    .burger{display:none; background:transparent; border:0; width:40px; height:40px; border-radius:10px; place-items:center; color:var(--text)}
+
+    /* Mobile drawer */
+    .drawer{display:none}
+    .drawer.open{display:block}
+    .drawer a{display:block;padding:12px;border-bottom:1px solid rgba(255,255,255,.06)}
+
+    /* Hero */
+    .hero{position:relative;min-height:78vh;display:grid;place-items:center;overflow:hidden}
+    .hero-media{position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1526318472351-c75fcf070305?q=80&w=1600&auto=format&fit=crop') center/cover no-repeat;filter:brightness(.55)}
+    .hero-overlay{position:absolute;inset:0;background:radial-gradient(80% 60% at 50% 40%, rgba(255,255,255,.05), rgba(13,15,19,.65));}
+    .hero-content{position:relative; z-index:2; text-align:center; padding:80px 0}
+    .eyebrow{display:inline-block;padding:.35rem .6rem;border-radius:999px;background:rgba(255,200,87,.14); color:#ffd58a; font-weight:600; letter-spacing:.3px}
+    .hero h1{font-family:"Playfair Display", serif; font-size: clamp(2.2rem, 5vw, 4rem); line-height:1.1; margin:18px 0}
+    .hero p{color:var(--muted);max-width:700px;margin-inline:auto}
+    .hero-actions{display:flex; gap:.8rem; justify-content:center; margin-top:18px}
+    .btn{padding:.8rem 1.1rem;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(18,20,26,.6);color:var(--text);font-weight:600;backdrop-filter: blur(4px);}
+    .btn.primary{background:var(--brand);border-color:transparent;color:white}
+
+    /* Menu */
+    .menu-wrap{padding:70px 0}
+    .menu-head{display:flex;align-items:end;justify-content:space-between;gap:1rem;margin-bottom:18px}
+    .menu-head h2{font-family:"Playfair Display", serif;font-size:clamp(1.6rem,3vw,2.2rem)}
+    .filters{display:flex;flex-wrap:wrap;gap:.6rem}
+    .chip{padding:.45rem .8rem;border-radius:999px;border:1px solid rgba(255,255,255,.12);cursor:pointer;font-weight:600}
+    .chip.active{background:var(--brand);border-color:transparent;color:white}
+
+    .menu-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:18px;margin-top:18px}
+    .card{grid-column:span 12; background:var(--card); border:1px solid rgba(255,255,255,.06); border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow); display:flex; gap:16px}
+    .card img{width:140px;height:140px;object-fit:cover}
+    .card-body{padding:16px;display:flex;flex-direction:column;justify-content:space-between}
+    .card-title{font-weight:700}
+    .badge{padding:.25rem .5rem;border-radius:999px;border:1px solid rgba(255,255,255,.1);font-size:.75rem;color:#d7dde8}
+    .price{font-weight:700}
+
+    @media (min-width:700px){
+      .card{grid-column:span 6}
+    }
+    @media (min-width:1000px){
+      .card{grid-column:span 4}
+    }
+
+    /* About */
+    .about{display:grid;grid-template-columns:1fr;gap:26px;padding:70px 0}
+    .about .media{border-radius:var(--radius);overflow:hidden}
+    .about .copy h3{font-family:"Playfair Display", serif; font-size:clamp(1.4rem,3vw,2rem); margin:0 0 10px}
+    .about .copy p{color:var(--muted)}
+    @media (min-width:900px){
+      .about{grid-template-columns:1.2fr 1fr;align-items:center}
+    }
+
+    /* Gallery */
+    .gallery{padding:70px 0}
+    .masonry{columns:1;column-gap:16px}
+    .masonry img{width:100%;margin:0 0 16px;border-radius:16px}
+    @media (min-width:700px){.masonry{columns:2}}
+    @media (min-width:1000px){.masonry{columns:3}}
+
+    /* Testimonials */
+    .testimonials{padding:70px 0}
+    .quote-grid{display:grid;grid-template-columns:1fr;gap:16px}
+    .quote{background:var(--card);border:1px solid rgba(255,255,255,.06);padding:20px;border-radius:16px}
+    .quote p{margin:0;color:#dbe2ef}
+    .quote small{color:var(--muted)}
+    @media (min-width:800px){.quote-grid{grid-template-columns:1fr 1fr 1fr}}
+
+    /* Reservation */
+    .reserve{padding:70px 0}
+    .form{display:grid;grid-template-columns:1fr;gap:12px;background:var(--card);border:1px solid rgba(255,255,255,.06);padding:20px;border-radius:16px}
+    .form input, .form select, .form textarea{width:100%;padding:.8rem;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#0f1217;color:var(--text)}
+    .form input:focus, .form select:focus, .form textarea:focus{outline:none; box-shadow: var(--ring)}
+    @media (min-width:800px){
+      .form{grid-template-columns:1fr 1fr}
+      .form textarea{grid-column:1/3}
+      .form .actions{grid-column:1/3;display:flex;gap:.6rem;justify-content:flex-end}
+    }
+
+    /* Footer */
+    footer{margin-top:70px;border-top:1px solid rgba(255,255,255,.08);background:linear-gradient(180deg, rgba(18,20,26,.8), rgba(18,20,26,1));}
+    .foot{display:grid;gap:20px;padding:28px 0}
+    .foot small{color:var(--muted)}
+    @media (min-width:800px){.foot{grid-template-columns:1.2fr .8fr .8fr}}
+
+    .social{display:flex;gap:.6rem}
+    .social a{display:grid;place-items:center;width:38px;height:38px;border:1px solid rgba(255,255,255,.12);border-radius:10px}
+  </style>
+</head>
+<body>
+  <!-- Header & Navigation (no <section> used) -->
+  <header aria-label="Primary">
+    <div class="container nav" role="navigation">
+      <a class="brand" href="#home" aria-label="Go to homepage">
+        <div class="brand-logo" aria-hidden="true">🍽️</div>
+        <span>kikhelicious kitchen & Event Services</span>
+      </a>
+      <nav class="nav-links" aria-label="Main">
+        <a href="#menu">Menu</a>
+        <a href="#about">About</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#reserve">Reserve</a>
+        <a href="#contact">Contact</a>
+        <a class="cta" href="#menu">Order Now</a>
+      </nav>
+      <button class="burger" id="burger" aria-label="Open menu" aria-controls="mobile-drawer" aria-expanded="false">☰</button>
+    </div>
+    <div id="mobile-drawer" class="drawer container" role="navigation" aria-label="Mobile">
+      <a href="#menu">Menu</a>
+      <a href="#about">About</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#reserve">Reserve</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <div class="hero" id="home">
+    <div class="hero-media" aria-hidden="true"></div>
+    <div class="hero-overlay" aria-hidden="true"></div>
+    <div class="hero-content container">
+      <span class="eyebrow">Cakes • Pastries • Small-Chops</span>
+      <h1>Where flavour meets with excellence.</h1>
+      <p>We are committed to providing exceptioinal services.</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="#reserve">Book a Table</a>
+        <a class="btn" href="#menu">Explore Menu</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Menu (filterable) -->
+  <div class="menu-wrap container" id="menu">
+    <div class="menu-head">
+      <h2>Our Menu</h2>
+      <div class="filters" role="tablist" aria-label="Filter menu">
+        <button class="chip active" data-filter="all" role="tab" aria-selected="true">All</button>
+        <button class="chip" data-filter="popular" role="tab">Popular</button>
+        <button class="chip" data-filter="grill" role="tab">Grill</button>
+        <button class="chip" data-filter="vegan" role="tab">Vegan</button>
+        <button class="chip" data-filter="spicy" role="tab">Spicy</button>
+      </div>
+    </div>
+
+    <div class="menu-grid" id="menuGrid">
+      <!-- Card 1 -->
+      <article class="card" data-tags="popular grill spicy">
+        <img src="https://images.unsplash.com/photo-1551183053-bf91a1d81141?q=80&w=800&auto=format&fit=crop" alt="Grilled suya skewers with peppers" />
+        <div class="card-body">
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <div class="card-title">Suya Ribeye</div>
+              <span class="badge">Spicy</span>
+            </div>
+            <p style="margin:.35rem 0;color:var(--muted)">Charred ribeye rubbed in house suya spice, pickled onions, grilled peppers.</p>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <div class="price">₦8,500</div>
+            <button class="btn" data-add>+ Add</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 2 -->
+      <article class="card" data-tags="popular vegan">
+        <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=800&auto=format&fit=crop" alt="Colorful vegan bowl" />
+        <div class="card-body">
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <div class="card-title">Market Veg Bowl</div>
+              <span class="badge">Vegan</span>
+            </div>
+            <p style="margin:.35rem 0;color:var(--muted)">Roasted yams, avocado, citrus slaw, fonio, sesame‑lime dressing.</p>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <div class="price">₦5,200</div>
+            <button class="btn" data-add>+ Add</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 3 -->
+      <article class="card" data-tags="grill">
+        <img src="grilled-fish.jpg" alt="Grilled whole fish" />
+        <div class="card-body">
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <div class="card-title">Coal-Grilled Snapper</div>
+              <span class="badge">Gluten‑Free</span>
+            </div>
+            <p style="margin:.35rem 0;color:var(--muted)">Smoked chili butter, lemon, garden herbs, charred okra.</p>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <div class="price">₦9,200</div>
+            <button class="btn" data-add>+ Add</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 4 -->
+      <article class="card" data-tags="spicy">
+        <img src="jollof-rice.jpg" alt="Jollof rice with chicken" />
+        <div class="card-body">
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <div class="card-title">Smoky Jollof + Chicken</div>
+              <span class="badge">House Favorite</span>
+            </div>
+            <p style="margin:.35rem 0;color:var(--muted)">Tomato‑pepper reduction, thyme, bay leaf, char‑grilled chicken.</p>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <div class="price">₦6,800</div>
+            <button class="btn" data-add>+ Add</button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <!-- About -->
+  <div class="about container" id="about">
+    <div class="media">
+      <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=1400&auto=format&fit=crop" alt="Warm restaurant interior with wood and plants" />
+    </div>
+    <div class="copy">
+      <h3>Rooted in Lagos. Inspired by the world.</h3>
+      <p>We celebrate seasonal Nigerian produce with wood‑fire techniques and global flavors. Our kitchen works closely with local farmers and fisherfolk to bring the freshest ingredients to your plate.</p>
+      <p>Whether it’s a slow lunch or a late‑night feast, our space is designed for connection—good food, good music, good company.</p>
+      <div style="margin-top:10px; display:flex; gap:.6rem">
+        <a class="btn primary" href="#reserve">Book now</a>
+        <a class="btn" href="#gallery">See the space</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gallery -->
+  <div class="gallery container" id="gallery">
+    <h2 style="font-family:'Playfair Display', serif; margin:0 0 14px; font-size:clamp(1.6rem,3vw,2.2rem)">Gallery</h2>
+    <div class="masonry" aria-label="Photo gallery">
+      <img src="Chef using a wood‑fired oven.jpg" alt="Chef using a wood‑fired oven" />
+      <img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?q=80&w=1200&auto=format&fit=crop" alt="Cocktails lined on a bar" />
+      <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=1200&auto=format&fit=crop" alt="Vibrant bowl with greens and grains" />
+      <img src="https://images.unsplash.com/photo-1526318472351-c75fcf070305?q=80&w=1200&auto=format&fit=crop" alt="Dining room with glowing ambiance" />
+      <img src="grilled-fish.jpg" alt="Coal‑grilled whole fish on platter" />
+    </div>
+  </div>
+
+  <!-- Testimonials -->
+  <div class="testimonials container" aria-label="Testimonials">
+    <h2 style="font-family:'Playfair Display', serif; margin:0 0 14px; font-size:clamp(1.6rem,3vw,2.2rem)">What Guests Say</h2>
+    <div class="quote-grid">
+      <blockquote class="quote">
+        <p>“The suya ribeye is mind‑blowing. Lagos needed this.”</p>
+        <small>— Adaora • ★★★★★</small>
+      </blockquote>
+      <blockquote class="quote">
+        <p>“Atmosphere, cocktails, music—perfection. Can’t wait to be back.”</p>
+        <small>— Kunle • ★★★★★</small>
+      </blockquote>
+      <blockquote class="quote">
+        <p>“Fresh, bold flavors and such friendly staff. 10/10.”</p>
+        <small>— Aisha • ★★★★★</small>
+      </blockquote>
+    </div>
+  </div>
+
+  <!-- Reservations / Contact -->
+  <div class="reserve container" id="reserve">
+    <h2 style="font-family:'Playfair Display', serif; margin:0 0 14px; font-size:clamp(1.6rem,3vw,2.2rem)">Reserve a Table</h2>
+    <form class="form" id="reserveForm" autocomplete="on">
+      <div>
+        <label for="name">Full Name</label>
+        <input id="name" name="name" type="text" required placeholder="Jane Doe" />
+      </div>
+      <div>
+        <label for="phone">Phone</label>
+        <input id="phone" name="phone" type="tel" inputmode="tel" required placeholder="0803 123 4567" />
+      </div>
+      <div>
+        <label for="date">Date</label>
+        <input id="date" name="date" type="date" required />
+      </div>
+      <div>
+        <label for="time">Time</label>
+        <input id="time" name="time" type="time" required />
+      </div>
+      <div>
+        <label for="guests">Guests</label>
+        <select id="guests" name="guests" required>
+          <option value="2" selected>2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+          <option value="6">6</option>
+        </select>
+      </div>
+      <div>
+        <label for="notes">Notes</label>
+        <textarea id="notes" name="notes" rows="3" placeholder="Occasion, allergies, seating preference…"></textarea>
+      </div>
+      <div class="actions">
+        <button type="reset" class="btn">Reset</button>
+        <button type="submit" class="btn primary">Confirm Reservation</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="container" id="contact" style="padding:20px 0 0">
+    <div class="form" style="grid-template-columns:1fr">
+      <div style="display:grid; gap:6px">
+        <strong>kikhelicious kitchen & Event Services</strong>
+        <small>123 Adeola Odeku St, Victoria Island, Lagos</small>
+        <small>Open: Tue–Sun • 12:00 – 23:00</small>
+        <div class="social" aria-label="Social links">
+          <a href="#" aria-label="Instagram">⌁</a>
+          <a href="#" aria-label="TikTok">♫</a>
+          <a href="#" aria-label="X / Twitter">𝕏</a>
+        </div>
+      </div>
+      <iframe title="Map" style="width:100%;height:260px;border:0;border-radius:12px" loading="lazy" allowfullscreen
+        referrerpolicy="no-referrer-when-downgrade"
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3951.815!2d3.420!3d6.428!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2z!5e0!3m2!1sen!2sng!4v0000000000"></iframe>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer role="contentinfo">
+    <div class="container foot">
+      <div>
+        <div class="brand" style="margin-bottom:6px">
+          <div class="brand-logo" aria-hidden="true">🍽️</div>
+          <span>kikhelicious kitchen & Event Services</span>
+        </div>
+        <small>© <span id="year"></span> kikhelicious kitchen & Event Services Hospitality LTD. All rights reserved.</small>
+      </div>
+      <div>
+        <strong>Visit</strong>
+        <div><small>123 Adeola Odeku St</small></div>
+        <div><small>Victoria Island, Lagos</small></div>
+      </div>
+      <div>
+        <strong>Contact</strong>
+        <div><small>+234 7030‑994‑661</small></div>
+        <div><small>hello@daramof123.ng</small></div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Util: select
+    const $ = (sel, root=document) => root.querySelector(sel);
+    const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+
+    // Year in footer
+    $('#year').textContent = new Date().getFullYear();
+
+    // Mobile nav
+    const burger = $('#burger');
+    const drawer = $('#mobile-drawer');
+    const navLinks = $('.nav-links');
+
+    const updateBurgerVisibility = () => {
+      if (window.innerWidth < 900){
+        burger.style.display = 'grid';
+        navLinks.style.display = 'none';
+      } else {
+        burger.style.display = 'none';
+        navLinks.style.display = 'flex';
+        drawer.classList.remove('open');
+        burger.setAttribute('aria-expanded', 'false');
+      }
+    }
+    updateBurgerVisibility();
+    window.addEventListener('resize', updateBurgerVisibility);
+
+    burger.addEventListener('click', () => {
+      const open = drawer.classList.toggle('open');
+      burger.setAttribute('aria-expanded', String(open));
+    });
+
+    // Menu filtering
+    const chips = $$('.chip');
+    const cards = $$('#menuGrid .card');
+
+    chips.forEach(chip => chip.addEventListener('click', () => {
+      chips.forEach(c => c.classList.remove('active')); chip.classList.add('active');
+      const tag = chip.dataset.filter;
+      cards.forEach(card => {
+        const show = tag === 'all' || card.dataset.tags.includes(tag);
+        card.style.display = show ? 'flex' : 'none';
+      });
+    }));
+
+    // Fake "Add" action
+    $$('#menuGrid [data-add]').forEach(btn => btn.addEventListener('click', () => {
+      btn.textContent = 'Added ✓';
+      btn.disabled = true;
+      setTimeout(() => { btn.textContent = '+ Add'; btn.disabled = false; }, 1200);
+    }));
+
+    // Simple form handler (demo)
+    $('#reserveForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(e.currentTarget).entries());
+      alert(`Reservation requested:\nName: ${data.name}\nPhone: ${data.phone}\nDate: ${data.date} ${data.time}\nGuests: ${data.guests}`);
+      e.currentTarget.reset();
+    });
+  </script>
+</body>
+</html>
